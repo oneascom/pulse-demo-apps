@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@pulse/tokens": "file:C:/Users/SEJaGu/OneDrive - Ascom/Desktop/Pulse repository/pulse-tokens/packages/tokens/pulse-tokens-0.0.1.tgz",
-    "@pulse/web": "file:C:/Users/SEJaGu/OneDrive - Ascom/Desktop/Pulse repository/pulse-components/packages/web/pulse-web-2.10.2.tgz",
+    "@pulse/tokens": "github:JacobGun/pulse-tokens#main&path:packages/tokens",
+    "@pulse/web": "github:JacobGun/pulse-components#main&path:packages/web",
     "vue": "^3.5.44"
   },
   "devDependencies": {
