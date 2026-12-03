@@ -6,12 +6,138 @@
     <title>Pulse Web Verification</title>
   </head>
   <body>
-    <main>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-shell">
+      <nav class="rail-navigation" aria-label="Verification application">
+        <m3e-nav-rail mode="compact">
+          <m3e-nav-item href="#/introduction" selected>
+            <span class="rail-icon" slot="icon" aria-hidden="true">&#9733;</span>
+            <span class="rail-label">Introduction</span>
+          </m3e-nav-item>
+          <m3e-nav-item href="#/components">
+            <span class="rail-icon" slot="icon" aria-hidden="true">&#9733;</span>
+            <span class="rail-label">Component verification</span>
+          </m3e-nav-item>
+          <m3e-nav-item href="#/colors">
+            <span class="rail-icon" slot="icon" aria-hidden="true">&#9733;</span>
+            <span class="rail-label">Color tokens</span>
+          </m3e-nav-item>
+        </m3e-nav-rail>
+      </nav>
+      <nav class="compact-navigation" aria-label="Verification application">
+        <a href="#/introduction" aria-current="page">Introduction</a>
+        <a href="#/components">Component verification</a>
+        <a href="#/colors">Color tokens</a>
+      </nav>
+      <main id="main-content" tabindex="-1">
+        <div class="introduction-page" data-page="#/introduction">
+          <h1>Pulse Web Verification</h1>
+          <section aria-labelledby="purpose-heading">
+            <h2 id="purpose-heading">Purpose</h2>
+            <p>This framework-neutral application verifies released Pulse Web Components as an external consumer. It demonstrates representative component states and interactions, records repeatable manual verification results, and helps identify package-integration issues before Pulse releases are adopted by product applications.</p>
+            <p>The application consumes @pulse/web directly without React or Vue wrappers. It uses @pulse/tokens for styling, so component behavior and package integration can be evaluated independently of a product framework.</p>
+          </section>
+          <section aria-labelledby="coverage-heading">
+            <h2 id="coverage-heading">Current coverage</h2>
+            <ul>
+              <li>Button</li>
+              <li>Checkbox</li>
+              <li>Text Field</li>
+              <li>Select</li>
+              <li>Dialog</li>
+              <li>Tabs</li>
+            </ul>
+            <p>This is an initial supported verification subset, not a claim that every component exported by @pulse/web is production-ready.</p>
+          </section>
+          <section aria-labelledby="packages-heading">
+            <h2 id="packages-heading">Package information</h2>
+            <p data-package-versions></p>
+          </section>
+          <section aria-labelledby="install-heading">
+            <h2 id="install-heading">Install and run</h2>
+            <p>Use Node.js with Corepack. Run these commands from a terminal; Corepack uses the pnpm version pinned in the app manifest. Run the check and build in a separate terminal if the dev server is still running.</p>
+            <pre><code>git clone https://github.com/oneascom/pulse-demo-apps.git
+cd pulse-demo-apps/verification-web
+corepack pnpm install --frozen-lockfile
+corepack pnpm run dev
+corepack pnpm run check
+corepack pnpm run build</code></pre>
+            <p>The production build regenerates the token inventory from the installed <code>@pulse/tokens/src/pulse-light.css</code>. To refresh it separately, run <code>corepack pnpm run tokens:generate</code>.</p>
+          </section>
+          <section aria-labelledby="consumer-heading">
+            <h2 id="consumer-heading">Installing current Pulse packages in another app</h2>
+            <p>These GitHub branch dependencies are for current POC and development use, not versioned production releases. Replace them with versioned package releases when the distribution model is ready.</p>
+            <p>Add these entries to your <code>package.json</code> and run <code>corepack pnpm install</code> with a pnpm version that supports GitHub package subdirectories.</p>
+            <pre><code>{
+  "dependencies": {
+    "@pulse/tokens": "github:JacobGun/pulse-tokens#main&amp;path:packages/tokens",
+    "@pulse/web": "github:JacobGun/pulse-components#main&amp;path:packages/web"
+  }
+}</code></pre>
+            <pre><code>/* Application CSS */
+@import "@pulse/tokens";</code></pre>
+            <pre><code>// Application entry point
+import '@pulse/web/button'</code></pre>
+            <pre><code>&lt;m3e-button variant="filled"&gt;Pulse button&lt;/m3e-button&gt;</code></pre>
+          </section>
+          <section aria-labelledby="release-steps-heading">
+            <h2 id="release-steps-heading">How to verify a release</h2>
+            <ol>
+              <li>Install the target Pulse package versions.</li>
+              <li>Confirm the displayed package versions.</li>
+              <li>Open <a href="#/components">Component verification</a>.</li>
+              <li>Complete every applicable check.</li>
+              <li>Record failures and environment details in Notes.</li>
+              <li>Confirm the overall result.</li>
+              <li>Keep results separated by @pulse/web version.</li>
+            </ol>
+            <p>Results persist in this browser. JSON export is planned but not yet implemented.</p>
+          </section>
+          <section aria-labelledby="limitations-heading">
+            <h2 id="limitations-heading">Known limitations</h2>
+            <ul>
+              <li>Manual verification is not complete WCAG conformance testing.</li>
+              <li>Automated interaction, accessibility, and visual-regression tests are not implemented.</li>
+              <li>JSON export is not implemented.</li>
+              <li>The installed token package exposes only the verified light token output. Dark and contrast controls remain deferred until supported token artifacts are available.</li>
+              <li>Results are stored in localStorage for the current browser.</li>
+            </ul>
+          </section>
+        </div>
+        <div class="components-page" data-page="#/components" hidden>
       <header>
-        <h1>Pulse Web Verification</h1>
+        <h1>Component verification</h1>
         <p>Consumer validation for released Pulse Web Components</p>
-        <p id="package-versions"></p>
       </header>
+
+      <section class="verification-summary" aria-labelledby="verification-summary-heading">
+        <h2 id="verification-summary-heading">Release verification</h2>
+        <p id="package-versions"></p>
+        <dl class="verification-counts">
+          <div><dt>Verification date</dt><dd id="verification-date">Not started</dd></div>
+          <div><dt>Overall status</dt><dd id="verification-status">Not started</dd></div>
+          <div><dt>Passed checks</dt><dd id="verification-pass"></dd></div>
+          <div><dt>Failed checks</dt><dd id="verification-fail"></dd></div>
+          <div><dt>Unchecked checks</dt><dd id="verification-unchecked"></dd></div>
+        </dl>
+        <p>Complete every applicable check for the installed package version. Test with the current supported browser set and record the environment in Notes when a result depends on browser, operating system, input method, or assistive technology. A Pass means every criterion for that check was met. Any unmet criterion requires Fail.</p>
+        <m3e-button variant="outlined">
+          <m3e-dialog-trigger for="reset-verification-dialog">Reset current verification</m3e-dialog-trigger>
+        </m3e-button>
+        <m3e-dialog id="reset-verification-dialog">
+          <h3 slot="header">Reset current verification?</h3>
+          <p>Clear all checks and notes for <span id="reset-web-version"></span>. Other versions will not be affected.</p>
+          <div slot="actions" end>
+            <m3e-button variant="outlined" autofocus>
+              <m3e-dialog-action return-value="cancel">Cancel</m3e-dialog-action>
+            </m3e-button>
+            <m3e-button variant="filled">
+              <m3e-dialog-action return-value="reset">Reset verification</m3e-dialog-action>
+            </m3e-button>
+          </div>
+        </m3e-dialog>
+        <p id="verification-storage-message" role="status" hidden></p>
+      </section>
 
       <section aria-labelledby="button-heading">
         <h2 id="button-heading">Button</h2>
@@ -155,7 +281,19 @@
         </m3e-tabs>
         <p id="tabs-status" role="status">Selected tab: Overview</p>
       </section>
-    </main>
+        </div>
+        <div class="colors-page" data-page="#/colors" hidden>
+          <h1>Semantic color tokens</h1>
+          <p>Semantic tokens describe how color is used rather than naming a fixed palette value. Components consume these roles so the underlying palette can change without changing component APIs.</p>
+          <label for="token-filter">Filter semantic tokens</label>
+          <input id="token-filter" type="search" />
+          <p id="token-count" role="status"></p>
+          <p id="token-unresolved" hidden></p>
+          <p id="token-empty" hidden>No semantic tokens match your filter.</p>
+          <div id="token-groups"></div>
+        </div>
+      </main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

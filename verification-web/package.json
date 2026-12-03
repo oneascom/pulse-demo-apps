@@ -6,8 +6,9 @@
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "vite",
+    "tokens:generate": "node scripts/generate-color-tokens.mjs",
     "check": "tsc --noEmit",
-    "build": "npm run check && vite build",
+    "build": "pnpm run tokens:generate && pnpm run check && vite build --base=./",
     "preview": "vite preview"
   },
   "dependencies": {
