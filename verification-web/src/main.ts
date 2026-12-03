@@ -1,0 +1,28 @@
+import '@pulse/web/button'
+import '@pulse/web/checkbox'
+import '@pulse/web/form-field'
+import './style.css'
+
+import webPackage from '../node_modules/@pulse/web/package.json'
+import tokensPackage from '../node_modules/@pulse/tokens/package.json'
+
+document.querySelector('#package-versions')!.textContent =
+  `@pulse/web ${webPackage.version} · @pulse/tokens ${tokensPackage.version}`
+
+const counter = document.querySelector('#counter')!
+let count = 0
+counter.addEventListener('click', () => {
+  counter.textContent = `Count is ${++count}`
+})
+
+const checkbox = document.querySelector<HTMLElementTagNameMap['m3e-checkbox']>('#unchecked')!
+const checkboxValue = document.querySelector('#checkbox-value')!
+checkbox.addEventListener('change', () => {
+  checkboxValue.textContent = `First checkbox: ${checkbox.checked ? 'checked' : 'unchecked'}`
+})
+
+const textField = document.querySelector<HTMLInputElement>('#empty-text')!
+const textFieldValue = document.querySelector('#text-field-value')!
+textField.addEventListener('input', () => {
+  textFieldValue.textContent = `Current value: ${textField.value || '(empty)'}`
+})

@@ -1,0 +1,43 @@
+@import "@pulse/tokens";
+
+body {
+  margin: 0;
+  background: var(--schemes-surface);
+  color: var(--schemes-on-surface);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: 2rem 1rem;
+}
+
+section {
+  margin-block-start: 2rem;
+  border-block-start: 1px solid var(--schemes-outline-variant);
+}
+
+.buttons,
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.buttons {
+  flex-wrap: wrap;
+}
+
+.text-fields {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+#package-versions,
+#checkbox-value,
+#text-field-value {
+  color: var(--schemes-on-surface-variant);
+  font-size: 0.875rem;
+}

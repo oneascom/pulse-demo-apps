@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pulse Web Verification</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Pulse Web Verification</h1>
+        <p>Consumer validation for released Pulse Web Components</p>
+        <p id="package-versions"></p>
+      </header>
+
+      <section aria-labelledby="button-heading">
+        <h2 id="button-heading">Button</h2>
+        <div class="buttons">
+          <m3e-button id="counter" variant="filled">Count is 0</m3e-button>
+          <m3e-button variant="outlined">Outlined button</m3e-button>
+          <m3e-button variant="filled" disabled>Disabled button</m3e-button>
+        </div>
+      </section>
+
+      <section aria-labelledby="checkbox-heading">
+        <h2 id="checkbox-heading">Checkbox</h2>
+        <div class="checkbox-row">
+          <m3e-checkbox id="unchecked" aria-labelledby="unchecked-label"></m3e-checkbox>
+          <label id="unchecked-label" for="unchecked">Enabled checkbox</label>
+        </div>
+        <div class="checkbox-row">
+          <m3e-checkbox id="disabled" aria-labelledby="disabled-label" disabled></m3e-checkbox>
+          <label id="disabled-label" for="disabled">Disabled checkbox</label>
+        </div>
+        <p id="checkbox-value" role="status">First checkbox: unchecked</p>
+      </section>
+
+      <section aria-labelledby="text-field-heading">
+        <h2 id="text-field-heading">Text Field</h2>
+        <div class="text-fields">
+          <m3e-form-field>
+            <label slot="label" for="empty-text">Empty field</label>
+            <input id="empty-text" type="text" />
+            <span slot="hint">Enter text to see its current value below.</span>
+          </m3e-form-field>
+          <m3e-form-field>
+            <label slot="label" for="populated-text">Populated field</label>
+            <input id="populated-text" type="text" value="Pulse Web" />
+          </m3e-form-field>
+          <m3e-form-field>
+            <label slot="label" for="required-text">Required field</label>
+            <input id="required-text" type="text" required />
+          </m3e-form-field>
+          <m3e-form-field error>
+            <label slot="label" for="error-text">Error field</label>
+            <input id="error-text" type="text" />
+            <span slot="error">Example validation error.</span>
+          </m3e-form-field>
+          <m3e-form-field>
+            <label slot="label" for="disabled-text">Disabled field</label>
+            <input id="disabled-text" type="text" disabled />
+          </m3e-form-field>
+          <m3e-form-field>
+            <label slot="label" for="readonly-text">Read-only field</label>
+            <input id="readonly-text" type="text" value="Read-only value" readonly />
+          </m3e-form-field>
+        </div>
+        <p id="text-field-value" role="status">Current value: (empty)</p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

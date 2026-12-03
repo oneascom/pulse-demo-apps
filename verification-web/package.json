@@ -1,0 +1,21 @@
+{
+  "name": "verification-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@pulse/tokens": "github:JacobGun/pulse-tokens#main&path:packages/tokens",
+    "@pulse/web": "github:JacobGun/pulse-components#main&path:packages/web"
+  },
+  "devDependencies": {
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}
