@@ -136,6 +136,25 @@
         </m3e-dialog>
         <p id="dialog-status" role="status">Last action: none</p>
       </section>
+
+      <section aria-labelledby="tabs-heading">
+        <h2 id="tabs-heading">Tabs</h2>
+        <m3e-tabs id="verification-tabs">
+          <m3e-tab id="overview-tab" for="overview-panel" selected>Overview</m3e-tab>
+          <m3e-tab id="details-tab" for="details-panel">Details</m3e-tab>
+          <m3e-tab id="history-tab" for="history-panel" disabled>History</m3e-tab>
+          <m3e-tab-panel id="overview-panel" aria-labelledby="overview-tab">
+            <p>This panel is visible when the page loads.</p>
+          </m3e-tab-panel>
+          <m3e-tab-panel id="details-panel" aria-labelledby="details-tab">
+            <p>This panel appears when Details is selected.</p>
+          </m3e-tab-panel>
+          <m3e-tab-panel id="history-panel" aria-labelledby="history-tab">
+            <p>This panel belongs to the disabled History tab.</p>
+          </m3e-tab-panel>
+        </m3e-tabs>
+        <p id="tabs-status" role="status">Selected tab: Overview</p>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

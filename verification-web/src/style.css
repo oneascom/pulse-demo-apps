@@ -40,7 +40,8 @@ section {
 #checkbox-value,
 #text-field-value,
 #select-value,
-#dialog-status {
+#dialog-status,
+#tabs-status {
   color: var(--schemes-on-surface-variant);
   font-size: 0.875rem;
 }

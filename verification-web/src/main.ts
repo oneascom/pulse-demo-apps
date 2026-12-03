@@ -3,6 +3,7 @@ import '@pulse/web/checkbox'
 import '@pulse/web/dialog'
 import '@pulse/web/form-field'
 import '@pulse/web/select'
+import '@pulse/web/tabs'
 import './style.css'
 
 import webPackage from '../node_modules/@pulse/web/package.json'
@@ -44,4 +45,11 @@ dialog.addEventListener('opening', () => {
 
 dialog.addEventListener('closed', () => {
   dialogStatus.textContent = `Last action: ${dialog.returnValue || 'dismissed'}`
+})
+
+const tabs = document.querySelector<HTMLElementTagNameMap['m3e-tabs']>('#verification-tabs')!
+const tabsStatus = document.querySelector('#tabs-status')!
+
+tabs.addEventListener('change', () => {
+  tabsStatus.textContent = `Selected tab: ${tabs.selectedTab?.textContent?.trim() ?? '(none)'}`
 })
