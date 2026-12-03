@@ -1,6 +1,7 @@
 import '@pulse/web/button'
 import '@pulse/web/checkbox'
 import '@pulse/web/form-field'
+import '@pulse/web/select'
 import './style.css'
 
 import webPackage from '../node_modules/@pulse/web/package.json'
@@ -25,4 +26,10 @@ const textField = document.querySelector<HTMLInputElement>('#empty-text')!
 const textFieldValue = document.querySelector('#text-field-value')!
 textField.addEventListener('input', () => {
   textFieldValue.textContent = `Current value: ${textField.value || '(empty)'}`
+})
+
+const fruitSelect = document.querySelector<HTMLElementTagNameMap['m3e-select']>('#fruit-select')!
+const selectValue = document.querySelector('#select-value')!
+fruitSelect.addEventListener('change', () => {
+  selectValue.textContent = `Current value: ${fruitSelect.value ?? '(none)'}`
 })

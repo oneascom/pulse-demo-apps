@@ -29,7 +29,8 @@ section {
   flex-wrap: wrap;
 }
 
-.text-fields {
+.text-fields,
+.select-fields {
   display: grid;
   gap: 1rem;
   max-width: 24rem;
@@ -37,7 +38,8 @@ section {
 
 #package-versions,
 #checkbox-value,
-#text-field-value {
+#text-field-value,
+#select-value {
   color: var(--schemes-on-surface-variant);
   font-size: 0.875rem;
 }
