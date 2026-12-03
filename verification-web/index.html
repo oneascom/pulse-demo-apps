@@ -116,6 +116,26 @@
         </div>
         <p id="select-value" role="status">Current value: (none)</p>
       </section>
+
+      <section aria-labelledby="dialog-heading">
+        <h2 id="dialog-heading">Dialog</h2>
+        <m3e-button variant="filled">
+          <m3e-dialog-trigger for="verification-dialog">Open dialog</m3e-dialog-trigger>
+        </m3e-button>
+        <m3e-dialog id="verification-dialog">
+          <h3 slot="header">Confirm example action</h3>
+          <p>Choose Confirm to record the action or Cancel to close without confirming.</p>
+          <div slot="actions" end>
+            <m3e-button variant="outlined" autofocus>
+              <m3e-dialog-action return-value="cancelled">Cancel</m3e-dialog-action>
+            </m3e-button>
+            <m3e-button variant="filled">
+              <m3e-dialog-action return-value="confirmed">Confirm</m3e-dialog-action>
+            </m3e-button>
+          </div>
+        </m3e-dialog>
+        <p id="dialog-status" role="status">Last action: none</p>
+      </section>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

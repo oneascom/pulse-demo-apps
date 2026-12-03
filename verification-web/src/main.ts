@@ -1,5 +1,6 @@
 import '@pulse/web/button'
 import '@pulse/web/checkbox'
+import '@pulse/web/dialog'
 import '@pulse/web/form-field'
 import '@pulse/web/select'
 import './style.css'
@@ -32,4 +33,15 @@ const fruitSelect = document.querySelector<HTMLElementTagNameMap['m3e-select']>(
 const selectValue = document.querySelector('#select-value')!
 fruitSelect.addEventListener('change', () => {
   selectValue.textContent = `Current value: ${fruitSelect.value ?? '(none)'}`
+})
+
+const dialog = document.querySelector<HTMLElementTagNameMap['m3e-dialog']>('#verification-dialog')!
+const dialogStatus = document.querySelector('#dialog-status')!
+
+dialog.addEventListener('opening', () => {
+  dialog.returnValue = ''
+})
+
+dialog.addEventListener('closed', () => {
+  dialogStatus.textContent = `Last action: ${dialog.returnValue || 'dismissed'}`
 })

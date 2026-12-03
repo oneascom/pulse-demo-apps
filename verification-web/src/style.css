@@ -39,7 +39,8 @@ section {
 #package-versions,
 #checkbox-value,
 #text-field-value,
-#select-value {
+#select-value,
+#dialog-status {
   color: var(--schemes-on-surface-variant);
   font-size: 0.875rem;
 }
