@@ -53,7 +53,7 @@ document.querySelector('.skip-link')!.addEventListener('click', event => {
 
 window.addEventListener('hashchange', showRoute)
 showRoute()
-initColorTokens()
+const refreshColorTokens = initColorTokens()
 
 const counter = document.querySelector('#counter')!
 let count = 0
@@ -97,7 +97,8 @@ tabs.addEventListener('change', () => {
   tabsStatus.textContent = `Selected tab: ${tabs.selectedTab?.textContent?.trim() ?? '(none)'}`
 })
 
-const storageKey = `pulse-verification:${webPackage.version}`
+const releaseStorageKey = `pulse-verification:${webPackage.version}`
+let storageKey = releaseStorageKey
 const storageMessage = document.querySelector<HTMLElement>('#verification-storage-message')!
 let verification = createVerification(webPackage.version, tokensPackage.version)
 
@@ -124,6 +125,7 @@ if (typeof saved === 'string') {
   if (parsed) verification = parsed
   else showStorageMessage('Saved verification data is invalid. It will be replaced only if you make a change.')
 }
+const verificationByKey = new Map([[storageKey, verification]])
 
 function saveVerification() {
   if (accessStorage(() => {
@@ -250,18 +252,143 @@ const syncPanels = componentIds.map(component => {
 
 document.querySelector('#reset-web-version')!.textContent = `@pulse/web ${webPackage.version}`
 const resetDialog = document.querySelector<HTMLElementTagNameMap['m3e-dialog']>('#reset-verification-dialog')!
+let resetStorageKey = storageKey
 resetDialog.addEventListener('opening', () => {
   resetDialog.returnValue = ''
+  resetStorageKey = storageKey
 })
 resetDialog.addEventListener('closed', () => {
-  if (resetDialog.returnValue !== 'reset') return
+  if (resetDialog.returnValue !== 'reset' || resetStorageKey !== storageKey) return
   if (accessStorage(() => {
     localStorage.removeItem(storageKey)
     return true
   })) showStorageMessage('')
   verification = createVerification(webPackage.version, tokensPackage.version)
+  verificationByKey.set(storageKey, verification)
   syncPanels.forEach(syncPanel => syncPanel())
   updateSummary()
 })
 
 updateSummary()
+
+if (import.meta.env.DEV && new URLSearchParams(location.search).get('candidate') === '1') {
+  const modes = [
+    'light', 'light-medium-contrast', 'light-high-contrast',
+    'dark', 'dark-medium-contrast', 'dark-high-contrast',
+  ] as const
+  type Mode = typeof modes[number]
+  type Candidate = { css: string, fingerprint: string }
+
+  const panel = document.querySelector<HTMLElement>('#candidate-themes')!
+  const select = document.querySelector<HTMLSelectElement>('#candidate-theme')!
+  const status = document.querySelector<HTMLElement>('#candidate-status')!
+  const errorOutput = document.querySelector<HTMLElement>('#candidate-error')!
+  panel.hidden = false
+
+  function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+  }
+
+  function validateCandidate(mode: Mode, css: string, required: Set<string>) {
+    const match = /^\s*\[data-pulse-figma-mode="([^"]+)"\]\s*\{([\s\S]*)\}\s*$/.exec(css)
+    if (!match || match[1] !== mode) throw new Error(`${mode}: invalid candidate selector or stylesheet`)
+    const names = new Set<string>()
+    for (const line of match[2].split(/\r?\n/)) {
+      if (!line.trim()) continue
+      const declaration = /^\s*(--[a-z0-9-]+)\s*:\s*([^;{}]+);\s*$/.exec(line)
+      if (!declaration || names.has(declaration[1]) ||
+          /\bvar\s*\(/i.test(declaration[2]) || !CSS.supports('color', declaration[2].trim())) {
+        throw new Error(`${mode}: invalid or duplicate color declaration: ${line.trim()}`)
+      }
+      names.add(declaration[1])
+    }
+    const missing = [...required].filter(name => !names.has(name))
+    if (missing.length) throw new Error(`${mode}: missing package color declarations: ${missing.join(', ')}`)
+  }
+
+  function switchVerification(key: string, label: string) {
+    storageKey = key
+    showStorageMessage('')
+    let active = verificationByKey.get(key)
+    if (!active) {
+      active = createVerification(webPackage.version, tokensPackage.version)
+      const raw = accessStorage(() => localStorage.getItem(key))
+      if (typeof raw === 'string') {
+        const parsed = parseVerification(raw, webPackage.version)
+        if (parsed && (key === releaseStorageKey || parsed.tokensVersion === tokensPackage.version)) active = parsed
+        else showStorageMessage('Saved verification data is invalid. It will be replaced only if you make a change.')
+      }
+      verificationByKey.set(key, active)
+    }
+    verification = active
+    document.querySelector('#reset-web-version')!.textContent = label
+    syncPanels.forEach(syncPanel => syncPanel())
+    updateSummary()
+  }
+
+  async function loadCandidates() {
+    try {
+      const response = await fetch('./__pulse-figma-candidates/', { cache: 'no-store' })
+      const data: unknown = await response.json()
+      if (!response.ok) {
+        const errors = isRecord(data) && Array.isArray(data.errors) ? data.errors.join('\n') : response.statusText
+        throw new Error(errors || `HTTP ${response.status}`)
+      }
+      if (!isRecord(data) || typeof data.packageCss !== 'string' || !isRecord(data.candidates)) {
+        throw new Error('Invalid candidate response from the development server.')
+      }
+      const required = new Set([...data.packageCss.matchAll(/^\s*(--[a-z0-9-]+)\s*:/gm)].map(match => match[1]))
+      if (!required.size) throw new Error('No package color declarations found for candidate validation.')
+      required.delete('--neutral-85')
+
+      const candidates = new Map<Mode, Candidate>()
+      const errors: string[] = []
+      for (const mode of modes) {
+        const candidate = data.candidates[mode]
+        if (!isRecord(candidate) || typeof candidate.css !== 'string' ||
+            typeof candidate.fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(candidate.fingerprint)) {
+          errors.push(`${mode}: invalid or missing candidate data`)
+          continue
+        }
+        try {
+          validateCandidate(mode, candidate.css, required)
+          candidates.set(mode, { css: candidate.css, fingerprint: candidate.fingerprint })
+        } catch (error) {
+          errors.push(error instanceof Error ? error.message : String(error))
+        }
+      }
+      if (errors.length) throw new Error(errors.join('\n'))
+
+      const style = document.createElement('style')
+      style.textContent = modes.map(mode => candidates.get(mode)!.css).join('\n')
+      document.head.append(style)
+      select.disabled = false
+      status.textContent = 'Current package is active. Select an experimental candidate.'
+      select.addEventListener('change', () => {
+        const mode = modes.find(item => item === select.value)
+        if (!mode) {
+          delete document.documentElement.dataset.pulseFigmaMode
+          switchVerification(releaseStorageKey, `@pulse/web ${webPackage.version}`)
+          refreshColorTokens()
+          status.textContent = 'Current package is active.'
+          return
+        }
+        const candidate = candidates.get(mode)!
+        document.documentElement.dataset.pulseFigmaMode = mode
+        const key = ['pulse-verification', 'experimental', webPackage.version, tokensPackage.version, mode, candidate.fingerprint]
+          .map(encodeURIComponent).join(':')
+        switchVerification(key, `Experimental ${mode} · @pulse/web ${webPackage.version} · @pulse/tokens ${tokensPackage.version} · ${candidate.fingerprint.slice(0, 12)}`)
+        refreshColorTokens(true)
+        status.textContent = `Experimental ${mode} is active (candidate ${candidate.fingerprint.slice(0, 12)}).`
+      })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.error('Unable to load experimental candidate themes:', error)
+      errorOutput.textContent = `Candidate themes could not be loaded:\n${message}`
+      errorOutput.hidden = false
+      status.textContent = 'Current package remains active; experimental candidates are unavailable.'
+    }
+  }
+
+  void loadCandidates()
+}
