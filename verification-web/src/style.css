@@ -95,6 +95,23 @@ main {
   border: 1px solid var(--schemes-outline-variant);
 }
 
+#candidate-themes {
+  padding: 1rem;
+  border: 1px solid var(--schemes-outline);
+  background: var(--schemes-surface-container-low);
+}
+
+#candidate-themes select {
+  display: block;
+  max-width: 100%;
+  font: inherit;
+}
+
+#candidate-error {
+  white-space: pre-wrap;
+  color: var(--schemes-error);
+}
+
 .token-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));

@@ -17,24 +17,13 @@ export function initColorTokens() {
   const unresolvedOutput = document.querySelector<HTMLElement>('#token-unresolved')!
   const empty = document.querySelector<HTMLElement>('#token-empty')!
   const container = document.querySelector('#token-groups')!
-  const rootStyle = getComputedStyle(document.documentElement)
-  const resolved = new Map<string, string>()
-  let unresolved = 0
+  let groups: { section: HTMLElement, cards: { item: HTMLLIElement, search: string }[] }[] = []
 
-  for (const { tokens } of colorTokenGroups) {
-    for (const { name } of tokens) {
-      const value = rootStyle.getPropertyValue(name).trim()
-      if (value && CSS.supports('color', value)) resolved.set(name, value)
-      else unresolved++
-    }
-  }
-
-  if (unresolved) {
-    unresolvedOutput.textContent = `Unresolved tokens: ${unresolved}`
-    unresolvedOutput.hidden = false
-  }
-
-  function renderToken({ name, displayName, alias }: ColorToken) {
+  function renderToken(
+    { name, displayName, alias }: ColorToken,
+    resolved: Map<string, string>,
+    candidate: boolean,
+  ) {
     const item = document.createElement('li')
     const swatch = document.createElement('div')
     swatch.className = 'token-swatch'
@@ -55,7 +44,7 @@ export function initColorTokens() {
     property.textContent = name
     const details = document.createElement('p')
     details.textContent = value ?? 'Unresolved'
-    if (alias) details.append(` (source: ${alias})`)
+    if (alias && !candidate) details.append(` (source: ${alias})`)
     item.append(swatch, title, property, details)
 
     const backgroundName = foregroundBackground(name)
@@ -73,19 +62,6 @@ export function initColorTokens() {
     return { item, search: `${displayName} ${name}`.toLowerCase() }
   }
 
-  const groups = colorTokenGroups.map(({ group, tokens }) => {
-    const section = document.createElement('section')
-    const heading = document.createElement('h2')
-    heading.textContent = group
-    const items = document.createElement('ul')
-    items.className = 'token-grid'
-    const cards = tokens.map(renderToken)
-    items.append(...cards.map(({ item }) => item))
-    section.append(heading, items)
-    container.append(section)
-    return { section, cards }
-  })
-
   function updateFilter() {
     const query = filter.value.trim().toLowerCase()
     let visible = 0
@@ -102,6 +78,37 @@ export function initColorTokens() {
     empty.hidden = visible !== 0
   }
 
+  function refresh(candidate = false) {
+    const rootStyle = getComputedStyle(document.documentElement)
+    const resolved = new Map<string, string>()
+    let unresolved = 0
+    for (const { tokens } of colorTokenGroups) {
+      for (const { name } of tokens) {
+        const value = rootStyle.getPropertyValue(name).trim()
+        if (value && CSS.supports('color', value)) resolved.set(name, value)
+        else unresolved++
+      }
+    }
+
+    unresolvedOutput.textContent = unresolved ? `Unresolved tokens: ${unresolved}` : ''
+    unresolvedOutput.hidden = unresolved === 0
+    container.replaceChildren()
+    groups = colorTokenGroups.map(({ group, tokens }) => {
+      const section = document.createElement('section')
+      const heading = document.createElement('h2')
+      heading.textContent = group
+      const items = document.createElement('ul')
+      items.className = 'token-grid'
+      const cards = tokens.map(token => renderToken(token, resolved, candidate))
+      items.append(...cards.map(({ item }) => item))
+      section.append(heading, items)
+      container.append(section)
+      return { section, cards }
+    })
+    updateFilter()
+  }
+
   filter.addEventListener('input', updateFilter)
-  updateFilter()
+  refresh()
+  return refresh
 }
