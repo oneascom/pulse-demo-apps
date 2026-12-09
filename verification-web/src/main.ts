@@ -1,8 +1,11 @@
 import '@pulse/web/button'
+import '@pulse/web/callout'
 import '@pulse/web/checkbox'
 import '@pulse/web/dialog'
 import '@pulse/web/form-field'
+import { registerIcon } from '@pulse/web/icon'
 import '@pulse/web/nav-rail'
+import '@pulse/web/progress-indicator'
 import '@pulse/web/radio-group'
 import '@pulse/web/select'
 import '@pulse/web/tabs'
@@ -17,6 +20,17 @@ import {
 import { guidanceFor, notesInstructions, reviewerInstructions } from './verification-guidance'
 import { initColorTokens } from './color-tokens'
 
+// Original navigation glyphs created for this application.
+const navigationIcons = {
+  'verification-home': 'M2 10.5 L12 2 L22 10.5 L20.7 12 L19 10.6 L19 21 L13.5 21 L13.5 15 L10.5 15 L10.5 21 L5 21 L5 10.6 L3.3 12 Z',
+  'verification-widgets': 'M3 3 H10 V10 H3 Z M14.5 2 L21 6.5 L16.5 13 L10 8.5 Z M3 13 H10 V20 H3 Z M13 14 H20 V21 H13 Z',
+  'verification-palette': 'M12 2 C6.5 2 2 6.5 2 12 C2 17.5 6.5 22 12 22 H13 C14.7 22 16 20.7 16 19 C16 18.3 15.8 17.7 15.4 17.2 C15.1 16.8 15 16.5 15 16.1 C15 15.5 15.5 15 16.1 15 H18 C20.2 15 22 13.2 22 11 C22 6 17.5 2 12 2 Z M7.5 10.5 A1.5 1.5 0 1 1 7.5 7.5 A1.5 1.5 0 1 1 7.5 10.5 Z M12 7.5 A1.5 1.5 0 1 1 12 4.5 A1.5 1.5 0 1 1 12 7.5 Z M16.5 10.5 A1.5 1.5 0 1 1 16.5 7.5 A1.5 1.5 0 1 1 16.5 10.5 Z M7.5 16 A1.5 1.5 0 1 1 7.5 13 A1.5 1.5 0 1 1 7.5 16 Z',
+}
+for (const [name, path] of Object.entries(navigationIcons)) {
+  const icon = { viewBox: '0 0 24 24', path }
+  registerIcon(name, 'outlined', { outlined: icon, filled: icon })
+}
+
 for (const output of document.querySelectorAll('#package-versions, [data-package-versions]')) {
   output.textContent = `@pulse/web ${webPackage.version} · @pulse/tokens ${tokensPackage.version}`
 }
@@ -24,26 +38,31 @@ for (const output of document.querySelectorAll('#package-versions, [data-package
 const pages = document.querySelectorAll<HTMLElement>('[data-page]')
 const railItems = document.querySelectorAll<HTMLElementTagNameMap['m3e-nav-item']>('.rail-navigation m3e-nav-item')
 const mobileLinks = document.querySelectorAll<HTMLAnchorElement>('.compact-navigation a')
-const introduction = '#/introduction'
+const componentsRoute = '#/components'
+const verificationRoute = '#/components/verification'
 
-function showRoute() {
+function showRoute(focusHeading = false) {
   let route = location.hash
   let page = Array.from(pages).find(candidate => candidate.dataset.page === route)
   if (!page) {
-    route = introduction
+    route = componentsRoute
     history.replaceState(history.state, '', route)
-    page = document.querySelector<HTMLElement>(`[data-page="${introduction}"]`)!
+    page = document.querySelector<HTMLElement>(`[data-page="${componentsRoute}"]`)!
   }
 
+  const navigationRoute = route === verificationRoute ? componentsRoute : route
   for (const candidate of pages) candidate.hidden = candidate !== page
-  for (const item of railItems) item.selected = item.href === route
+  for (const item of railItems) item.selected = item.href === navigationRoute
   for (const link of mobileLinks) {
-    if (link.hash === route) link.setAttribute('aria-current', 'page')
+    if (link.hash === navigationRoute) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
   }
 
-  const title = route === introduction ? 'Introduction' : page.querySelector('h1')!.textContent
+  const title = route === '#/introduction' ? 'Introduction' : page.querySelector('h1')!.textContent
   document.title = `${title} | Pulse Web Verification`
+  if (focusHeading && (route === componentsRoute || route === verificationRoute)) {
+    page.querySelector<HTMLElement>('h1')!.focus()
+  }
 }
 
 document.querySelector('.skip-link')!.addEventListener('click', event => {
@@ -51,9 +70,16 @@ document.querySelector('.skip-link')!.addEventListener('click', event => {
   document.querySelector<HTMLElement>('#main-content')!.focus()
 })
 
-window.addEventListener('hashchange', showRoute)
+window.addEventListener('hashchange', () => showRoute(true))
 showRoute()
 const refreshColorTokens = initColorTokens()
+
+const showcaseActionStatus = document.querySelector('#showcase-action-status')!
+for (const button of document.querySelectorAll<HTMLElement>('[data-showcase-action]')) {
+  button.addEventListener('click', () => {
+    showcaseActionStatus.textContent = `${button.dataset.showcaseAction} action selected.`
+  })
+}
 
 const counter = document.querySelector('#counter')!
 let count = 0
@@ -280,7 +306,7 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).get('candidate')
   type Candidate = { css: string, fingerprint: string }
 
   const panel = document.querySelector<HTMLElement>('#candidate-themes')!
-  const select = document.querySelector<HTMLSelectElement>('#candidate-theme')!
+  const select = document.querySelector<HTMLElementTagNameMap['m3e-select']>('#candidate-theme')!
   const status = document.querySelector<HTMLElement>('#candidate-status')!
   const errorOutput = document.querySelector<HTMLElement>('#candidate-error')!
   panel.hidden = false
@@ -362,7 +388,7 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).get('candidate')
       const style = document.createElement('style')
       style.textContent = modes.map(mode => candidates.get(mode)!.css).join('\n')
       document.head.append(style)
-      select.disabled = false
+      select.removeAttribute('disabled')
       status.textContent = 'Current package is active. Select an experimental candidate.'
       select.addEventListener('change', () => {
         const mode = modes.find(item => item === select.value)
