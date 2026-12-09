@@ -35,23 +35,6 @@ main {
   --m3e-nav-item-active-label-text-color: var(--schemes-on-secondary-container);
 }
 
-.rail-icon {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  border: 2px solid currentColor;
-  border-radius: 50%;
-  font: 1rem/1 system-ui, sans-serif;
-}
-
-.rail-navigation m3e-nav-item[selected] .rail-icon {
-  border-color: var(--schemes-on-secondary-container);
-  background: var(--schemes-on-secondary-container);
-  color: var(--schemes-secondary-container);
-}
-
 .rail-label {
   display: block;
   text-align: center;
@@ -88,6 +71,92 @@ main {
   max-width: 46rem;
 }
 
+.showcase-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.showcase-header h1,
+.showcase-header p {
+  margin-block: 0;
+}
+
+.showcase-header p,
+.showcase-group > p,
+.showcase-status {
+  color: var(--schemes-on-surface-variant);
+}
+
+.showcase-section {
+  margin-block-start: 2.5rem;
+}
+
+.showcase-section h2 {
+  margin-block: 1.5rem 1rem;
+}
+
+.showcase-group h3 {
+  margin-block: 0 0.25rem;
+}
+
+.showcase-group > p {
+  margin-block: 0 0.75rem;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.showcase-demo {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--schemes-surface-container-low);
+  border: 1px solid var(--schemes-outline-variant);
+  border-radius: 0.75rem;
+}
+
+.showcase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.showcase-options,
+.showcase-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.showcase-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+}
+
+.showcase-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+}
+
+.showcase-demo m3e-form-field {
+  min-width: 0;
+}
+
+.showcase-status {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
 .introduction-page pre {
   padding: 0.75rem;
   overflow: auto;
@@ -96,15 +165,24 @@ main {
 }
 
 #candidate-themes {
-  padding: 1rem;
-  border: 1px solid var(--schemes-outline);
+  padding: 1.25rem;
+  margin-block-end: 2rem;
+  border: 1px solid var(--schemes-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium, 12px);
   background: var(--schemes-surface-container-low);
 }
 
-#candidate-themes select {
-  display: block;
-  max-width: 100%;
-  font: inherit;
+#candidate-themes h2 {
+  margin-block-start: 0;
+}
+
+#candidate-themes m3e-form-field {
+  width: min(100%, 24rem);
+}
+
+#candidate-status,
+#candidate-error {
+  margin-block-end: 0;
 }
 
 #candidate-error {

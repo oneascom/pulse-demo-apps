@@ -10,23 +10,23 @@
     <div class="app-shell">
       <nav class="rail-navigation" aria-label="Verification application">
         <m3e-nav-rail mode="compact">
-          <m3e-nav-item href="#/introduction" selected>
-            <span class="rail-icon" slot="icon" aria-hidden="true">&#9733;</span>
+          <m3e-nav-item href="#/introduction">
+            <m3e-icon name="verification-home" slot="icon" aria-hidden="true"></m3e-icon>
             <span class="rail-label">Introduction</span>
           </m3e-nav-item>
-          <m3e-nav-item href="#/components">
-            <span class="rail-icon" slot="icon" aria-hidden="true">&#9733;</span>
-            <span class="rail-label">Component verification</span>
+          <m3e-nav-item href="#/components" selected>
+            <m3e-icon name="verification-widgets" slot="icon" aria-hidden="true"></m3e-icon>
+            <span class="rail-label">Components</span>
           </m3e-nav-item>
           <m3e-nav-item href="#/colors">
-            <span class="rail-icon" slot="icon" aria-hidden="true">&#9733;</span>
+            <m3e-icon name="verification-palette" slot="icon" aria-hidden="true"></m3e-icon>
             <span class="rail-label">Color tokens</span>
           </m3e-nav-item>
         </m3e-nav-rail>
       </nav>
       <nav class="compact-navigation" aria-label="Verification application">
-        <a href="#/introduction" aria-current="page">Introduction</a>
-        <a href="#/components">Component verification</a>
+        <a href="#/introduction">Introduction</a>
+        <a href="#/components" aria-current="page">Components</a>
         <a href="#/colors">Color tokens</a>
       </nav>
       <main id="main-content" tabindex="-1">
@@ -34,20 +34,22 @@
           <h2 id="candidate-heading">Experimental Figma color candidates</h2>
           <p>These local color candidates are not released tokens or production approval. Verification results are separate for each candidate and its contents.</p>
           <p>The package still supplies non-candidate tokens, including <code>--neutral-85</code>.</p>
-          <label for="candidate-theme">Color theme</label>
-          <select id="candidate-theme" disabled>
-            <option value="">Current @pulse/tokens package</option>
-            <option value="light">Experimental light</option>
-            <option value="light-medium-contrast">Experimental light medium contrast</option>
-            <option value="light-high-contrast">Experimental light high contrast</option>
-            <option value="dark">Experimental dark</option>
-            <option value="dark-medium-contrast">Experimental dark medium contrast</option>
-            <option value="dark-high-contrast">Experimental dark high contrast</option>
-          </select>
+          <m3e-form-field>
+            <label slot="label" id="candidate-theme-label" for="candidate-theme">Color theme</label>
+            <m3e-select id="candidate-theme" aria-labelledby="candidate-theme-label" value="package" disabled>
+              <m3e-option value="package">Current @pulse/tokens package</m3e-option>
+              <m3e-option value="light">Experimental light</m3e-option>
+              <m3e-option value="light-medium-contrast">Experimental light medium contrast</m3e-option>
+              <m3e-option value="light-high-contrast">Experimental light high contrast</m3e-option>
+              <m3e-option value="dark">Experimental dark</m3e-option>
+              <m3e-option value="dark-medium-contrast">Experimental dark medium contrast</m3e-option>
+              <m3e-option value="dark-high-contrast">Experimental dark high contrast</m3e-option>
+            </m3e-select>
+          </m3e-form-field>
           <p id="candidate-status" role="status">Loading experimental candidates...</p>
           <p id="candidate-error" role="alert" hidden></p>
         </section>
-        <div class="introduction-page" data-page="#/introduction">
+        <div class="introduction-page" data-page="#/introduction" hidden>
           <h1>Pulse Web Verification</h1>
           <section aria-labelledby="purpose-heading">
             <h2 id="purpose-heading">Purpose</h2>
@@ -103,7 +105,7 @@ import '@pulse/web/button'</code></pre>
             <ol>
               <li>Install the target Pulse package versions.</li>
               <li>Confirm the displayed package versions.</li>
-              <li>Open <a href="#/components">Component verification</a>.</li>
+              <li>Open <a href="#/components/verification">Component verification</a>.</li>
               <li>Complete every applicable check.</li>
               <li>Record failures and environment details in Notes.</li>
               <li>Confirm the overall result.</li>
@@ -122,9 +124,174 @@ import '@pulse/web/button'</code></pre>
             </ul>
           </section>
         </div>
-        <div class="components-page" data-page="#/components" hidden>
+        <div class="showcase-page" data-page="#/components">
+          <header class="showcase-header">
+            <div>
+              <h1 tabindex="-1">Component showcase</h1>
+              <p>Explore Pulse Web Components and their everyday states.</p>
+            </div>
+            <m3e-button href="#/components/verification" variant="outlined">View verification protocol</m3e-button>
+          </header>
+
+          <section class="showcase-section" aria-labelledby="showcase-actions-heading">
+            <h2 id="showcase-actions-heading">Actions</h2>
+            <div class="showcase-group">
+              <h3>Buttons</h3>
+              <p>Choose an emphasis for the action.</p>
+              <div class="showcase-demo">
+                <div class="showcase-row">
+                  <m3e-button variant="filled" data-showcase-action="Filled">Filled</m3e-button>
+                  <m3e-button variant="tonal" data-showcase-action="Tonal">Tonal</m3e-button>
+                  <m3e-button variant="outlined" data-showcase-action="Outlined">Outlined</m3e-button>
+                  <m3e-button variant="text" data-showcase-action="Text">Text</m3e-button>
+                  <m3e-button variant="elevated" data-showcase-action="Elevated">Elevated</m3e-button>
+                </div>
+                <div class="showcase-row">
+                  <m3e-button variant="filled" data-showcase-action="Add item">
+                    <svg slot="icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+                      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                    Add item
+                  </m3e-button>
+                  <m3e-button variant="filled" disabled>Disabled</m3e-button>
+                </div>
+                <p id="showcase-action-status" class="showcase-status" role="status">Choose an action to try it.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="showcase-section" aria-labelledby="showcase-selection-heading">
+            <h2 id="showcase-selection-heading">Selection</h2>
+            <div class="showcase-grid">
+              <div class="showcase-group">
+                <h3>Checkboxes</h3>
+                <p>Select any combination of options.</p>
+                <div class="showcase-demo showcase-options">
+                  <label><m3e-checkbox aria-label="Updates" checked></m3e-checkbox><span>Updates</span></label>
+                  <label><m3e-checkbox aria-label="Reminders"></m3e-checkbox><span>Reminders</span></label>
+                  <label><m3e-checkbox aria-label="Unavailable option" disabled></m3e-checkbox><span>Unavailable</span></label>
+                </div>
+              </div>
+              <div class="showcase-group">
+                <h3 id="showcase-radio-heading">Radio buttons</h3>
+                <p>Choose one option from a group.</p>
+                <div class="showcase-demo">
+                  <m3e-radio-group class="showcase-options" aria-labelledby="showcase-radio-heading">
+                    <label><m3e-radio value="daily" aria-label="Daily" checked></m3e-radio><span>Daily</span></label>
+                    <label><m3e-radio value="weekly" aria-label="Weekly"></m3e-radio><span>Weekly</span></label>
+                    <label><m3e-radio value="monthly" aria-label="Monthly" disabled></m3e-radio><span>Monthly</span></label>
+                  </m3e-radio-group>
+                </div>
+              </div>
+              <div class="showcase-group">
+                <h3>Select</h3>
+                <p>Pick an option from a menu.</p>
+                <div class="showcase-demo">
+                  <m3e-form-field>
+                    <label slot="label" id="showcase-team-label" for="showcase-select">Team</label>
+                    <m3e-select id="showcase-select" aria-labelledby="showcase-team-label" value="design">
+                      <m3e-option value="design">Design</m3e-option>
+                      <m3e-option value="engineering">Engineering</m3e-option>
+                      <m3e-option value="research">Research</m3e-option>
+                    </m3e-select>
+                    <span slot="hint">Choose a team.</span>
+                  </m3e-form-field>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="showcase-section" aria-labelledby="showcase-forms-heading">
+            <h2 id="showcase-forms-heading">Forms</h2>
+            <div class="showcase-group">
+              <h3>Form fields</h3>
+              <p>Clear labels, helpful guidance and validation.</p>
+              <div class="showcase-demo showcase-fields">
+                <m3e-form-field>
+                  <label slot="label" for="showcase-name">Display name</label>
+                  <input id="showcase-name" type="text" />
+                  <span slot="hint">How your name appears to others.</span>
+                </m3e-form-field>
+                <m3e-form-field error>
+                  <label slot="label" for="showcase-email">Email address</label>
+                  <input id="showcase-email" type="email" value="example" aria-invalid="true" aria-describedby="showcase-email-error" />
+                  <span slot="error" id="showcase-email-error">Enter a valid email address.</span>
+                </m3e-form-field>
+                <m3e-form-field>
+                  <label slot="label" for="showcase-disabled-field">Disabled field</label>
+                  <input id="showcase-disabled-field" type="text" value="Unavailable" disabled />
+                </m3e-form-field>
+              </div>
+            </div>
+          </section>
+
+          <section class="showcase-section" aria-labelledby="showcase-navigation-heading">
+            <h2 id="showcase-navigation-heading">Navigation</h2>
+            <div class="showcase-group">
+              <h3>Tabs</h3>
+              <p>Switch between related views.</p>
+              <div class="showcase-demo">
+                <m3e-tabs aria-label="Showcase views">
+                  <m3e-tab id="showcase-overview-tab" for="showcase-overview-panel" selected>Overview</m3e-tab>
+                  <m3e-tab id="showcase-details-tab" for="showcase-details-panel">Details</m3e-tab>
+                  <m3e-tab id="showcase-history-tab" for="showcase-history-panel" disabled>History</m3e-tab>
+                  <m3e-tab-panel id="showcase-overview-panel" aria-labelledby="showcase-overview-tab">
+                    <p>A concise view of your workspace.</p>
+                  </m3e-tab-panel>
+                  <m3e-tab-panel id="showcase-details-panel" aria-labelledby="showcase-details-tab">
+                    <p>Additional details appear here.</p>
+                  </m3e-tab-panel>
+                  <m3e-tab-panel id="showcase-history-panel" aria-labelledby="showcase-history-tab">
+                    <p>History is unavailable.</p>
+                  </m3e-tab-panel>
+                </m3e-tabs>
+              </div>
+            </div>
+          </section>
+
+          <section class="showcase-section" aria-labelledby="showcase-feedback-heading">
+            <h2 id="showcase-feedback-heading">Feedback</h2>
+            <div class="showcase-grid">
+              <div class="showcase-group">
+                <h3>Dialog</h3>
+                <p>Focus attention on a decision.</p>
+                <div class="showcase-demo">
+                  <m3e-button variant="filled">
+                    <m3e-dialog-trigger for="showcase-dialog">Open dialog</m3e-dialog-trigger>
+                  </m3e-button>
+                  <m3e-dialog id="showcase-dialog">
+                    <h3 slot="header">Save changes?</h3>
+                    <p>Your changes will be ready to share.</p>
+                    <div slot="actions" end>
+                      <m3e-button variant="outlined" autofocus><m3e-dialog-action return-value="cancelled">Cancel</m3e-dialog-action></m3e-button>
+                      <m3e-button variant="filled"><m3e-dialog-action return-value="saved">Save</m3e-dialog-action></m3e-button>
+                    </div>
+                  </m3e-dialog>
+                </div>
+              </div>
+              <div class="showcase-group">
+                <h3>Callouts</h3>
+                <p>Provide helpful context and feedback.</p>
+                <div class="showcase-demo showcase-stack">
+                  <m3e-callout variant="primary"><span slot="label">Information</span>Your updates are ready to review.</m3e-callout>
+                  <m3e-callout variant="error"><span slot="label">Attention</span>Check the highlighted field.</m3e-callout>
+                </div>
+              </div>
+              <div class="showcase-group">
+                <h3>Progress indicators</h3>
+                <p>Show progress or ongoing activity.</p>
+                <div class="showcase-demo showcase-stack">
+                  <m3e-linear-progress-indicator value="0.65" max="1" aria-label="Upload progress"></m3e-linear-progress-indicator>
+                  <m3e-circular-progress-indicator indeterminate aria-label="Loading"></m3e-circular-progress-indicator>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="components-page" data-page="#/components/verification" hidden>
       <header>
-        <h1>Component verification</h1>
+        <m3e-button href="#/components" variant="text">Back to showcase</m3e-button>
+        <h1 tabindex="-1">Component verification</h1>
         <p>Consumer validation for released Pulse Web Components</p>
       </header>
 
